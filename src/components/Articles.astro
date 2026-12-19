@@ -1,0 +1,49 @@
+---
+import { posts } from "../lib/posts";
+import { photos } from "../config/site";
+const all = await posts();
+const { items = all, search = true } = Astro.props as {
+  items?: typeof all;
+  search?: boolean;
+};
+---
+
+{search && (
+  <form class="flex gap-2 flex-wrap mb-8" action="/blog/search/">
+    <input
+      aria-label="記事検索"
+      class="grow"
+      type="search"
+      name="q"
+      placeholder="記事を検索"
+    />
+    <select name="category" aria-label="カテゴリー">
+      <option value="">すべてのカテゴリー</option>
+      {[...new Set(all.map((x) => x.data.category))].map((c) => (
+        <option>{c}</option>
+      ))}
+    </select>
+    <button>検索</button>
+  </form>
+)}
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  {items.map((p) => (
+    <a class="card" href={p.url}>
+      <img
+        loading="lazy"
+        src={p.data.thumbnail?.src ?? photos[0]}
+        alt={p.data.thumbnailAlt}
+      />
+      <div class="p-5">
+        <small>
+          {p.data.category}　{p.date}
+        </small>
+        <strong class="line-clamp-2">{p.data.title}</strong>
+        <p class="line-clamp-2">{p.summary}</p>
+      </div>
+    </a>
+  ))}
+</div>
+{!items.length && !Astro.url.pathname.includes("search") && (
+  <p>記事はただいま準備中です。</p>
+)}

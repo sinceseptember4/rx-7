@@ -1,0 +1,59 @@
+---
+import Layout from "../../components/Layout.astro";
+import Articles from "../../components/Articles.astro";
+import { posts } from "../../lib/posts";
+const all = await posts();
+---
+
+<Layout title="記事検索">
+  <h1>記事検索</h1>
+  <Articles items={[]} />
+  <div id="result" aria-live="polite" data-count={all.length}></div>
+  <script>
+    const result = document.querySelector<HTMLElement>("#result")!;
+    const form = document.querySelector("form")!;
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q")?.trim() || "",
+      category = params.get("category") || "";
+    form.querySelector("input")!.value = q;
+    form.querySelector("select")!.value = category;
+    async function search() {
+      if (!q && !category) {
+        result.textContent = "キーワードを入力してください。";
+        return;
+      }
+      if (result.dataset.count === "0") {
+        result.textContent = "公開記事はまだありません。";
+        return;
+      }
+      result.textContent = "検索中…";
+      try {
+        const path = "/pagefind/pagefind.js";
+        const api = await import(/* @vite-ignore */ path);
+        const { results } = await api.search(q || null, {
+          filters: category ? { category } : {},
+        });
+        result.textContent = results.length + "件の記事";
+        for (const hit of results) {
+          const data = await hit.data();
+          const a = document.createElement("a");
+          a.className = "tile block my-4";
+          a.href = data.url;
+          const title = document.createElement("strong");
+          title.textContent = data.meta.title;
+          a.append(title);
+          data.excerpt.split(/<\/?mark>/).forEach((s: string, i: number) => {
+            const el = document.createElement(i % 2 ? "mark" : "span");
+            el.textContent = s;
+            a.append(el);
+          });
+          result.append(a);
+        }
+      } catch {
+        result.textContent =
+          "検索を読み込めませんでした。ビルド後のプレビューで再度お試しください。";
+      }
+    }
+    search();
+  </script>
+</Layout>

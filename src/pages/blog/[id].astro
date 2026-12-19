@@ -1,0 +1,127 @@
+---
+import Layout from "../../components/Layout.astro";
+import Ad from "../../components/Ad.astro";
+import Articles from "../../components/Articles.astro";
+import { render } from "astro:content";
+import { posts, slug } from "../../lib/posts";
+export async function getStaticPaths() {
+  return (await posts()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const d = p.data;
+const { Content, headings } = await render(p);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const others = (await posts())
+  .filter((a) => a.id !== p.id && a.data.category === d.category)
+  .slice(0, 3);
+---
+
+<Layout
+  article
+  title={d.title}
+  description={d.description}
+  image={d.thumbnail?.src}
+>
+  <script
+    slot="head"
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: d.title,
+      datePublished: p.date,
+      dateModified: d.updatedAt ?? p.date,
+    }).replaceAll("<", "\\u003c")}
+  />
+  <article class="prose">
+    <small>
+      <a href="/">HOME</a> / <a href="/blog/">BLOG</a>
+    </small>
+    <div data-pagefind-body>
+      <h1>{d.title}</h1>
+      <small>
+        {p.date}{" "}
+        {d.updatedAt && "更新 " + d.updatedAt.toISOString().slice(0, 10)}{" "}
+        <a
+          data-pagefind-filter="category"
+          href={"/categories/" + slug(d.category) + "/"}
+        >
+          {d.category}
+        </a>{" "}
+        {d.tags.map((t) => (
+          <a data-pagefind-filter="tag" href={"/tags/" + slug(t) + "/"}>
+            {t}{" "}
+          </a>
+        ))}
+      </small>
+      {p.links.length > 0 && (
+        <p data-pagefind-ignore>この記事にはアフィリエイト広告が含まれます。</p>
+      )}
+      {d.thumbnail && <img src={d.thumbnail.src} alt={d.thumbnailAlt} />}
+      {toc.length > 1 && (
+        <details data-pagefind-ignore>
+          <summary>目次</summary>
+          {toc.map((h) => (
+            <a class="block" href={"#" + h.slug}>
+              {h.text}
+            </a>
+          ))}
+        </details>
+      )}
+      <Content />
+    </div>
+    {p.links.map((l) => (
+      <a class="tile block" href={l.url} rel="sponsored noopener">
+        {l.label} ↗
+      </a>
+    ))}
+    <Ad article />
+  </article>
+  {others.length > 0 && (
+    <>
+      <h2>関連記事</h2>
+      <Articles items={others} search={false} />
+    </>
+  )}
+  <script>
+    for (const g of document.querySelectorAll<HTMLElement>(".gallery")) {
+      if (g.children.length < 2) continue;
+      g.tabIndex = 0;
+      const nav = document.createElement("div");
+      nav.className = "controls";
+      nav.innerHTML =
+        '<button aria-label="前の画像">←</button><output></output><button aria-label="次の画像">→</button>';
+      g.after(nav);
+      const [a, b] = nav.querySelectorAll("button");
+      function update() {
+        const i = Math.round(g.scrollLeft / g.clientWidth) || 0;
+        a.disabled = i === 0;
+        b.disabled = i >= g.children.length - 1;
+        nav.querySelector("output")!.value = i + 1 + " / " + g.children.length;
+      }
+      a.onclick = () => g.scrollBy(-g.clientWidth, 0);
+      b.onclick = () => g.scrollBy(g.clientWidth, 0);
+      g.onscroll = update;
+      update();
+      g.onkeydown = (e) => {
+        if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+          e.preventDefault();
+          (e.key === "ArrowLeft" ? a : b).click();
+        }
+      };
+    }
+    for (const pre of document.querySelectorAll("pre")) {
+      const b = document.createElement("button");
+      b.textContent = "コピー";
+      pre.after(b);
+      b.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          b.textContent = "コピーしました";
+        } catch {
+          b.textContent = "手動で選択してください";
+        }
+      };
+    }
+  </script>
+</Layout>

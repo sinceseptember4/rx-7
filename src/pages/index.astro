@@ -1,0 +1,109 @@
+---
+import Layout from "../components/Layout.astro";
+import Tools from "../components/Tools.astro";
+import Articles from "../components/Articles.astro";
+import Ad from "../components/Ad.astro";
+import { photos, name, bio } from "../config/site";
+import { posts } from "../lib/posts";
+import "swiper/css";
+import "swiper/css/effect-fade";
+---
+
+<Layout home>
+  <div class="hero" tabindex="0" aria-label="街の風景">
+    <div class="swiper">
+      <div class="swiper-wrapper">
+        {photos.map((src, i) => (
+          <div class="swiper-slide">
+            <img
+              src={src}
+              alt=""
+              loading={i ? "lazy" : "eager"}
+              fetchpriority={i ? "low" : "high"}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="headline">
+      <h1>{name}</h1>
+      <p>Technology. Curiosity. Creation.</p>
+    </div>
+    <div class="deck wrap">
+      <a href="#about">SCROLL　↓</a>
+      <div class="flex items-center gap-3">
+        <span id="count">01　/　03</span>
+        <button aria-label="前の写真">←</button>
+        <button aria-label="再生切替">Ⅱ</button>
+        <button aria-label="次の写真">→</button>
+      </div>
+    </div>
+  </div>
+  <section id="about" class="wrap split">
+    <div>
+      <small>運営者について</small>
+      <h2>About</h2>
+    </div>
+    <div>
+      <p>{bio}</p>
+      <a class="more" href="/about/">
+        プロフィールを見る　→
+      </a>
+    </div>
+  </section>
+  <div class="tint">
+    <section class="wrap">
+      <small>ブラウザで使える便利ツール</small>
+      <h2>Tools</h2>
+      <Tools />
+      <a class="more" href="/tools/">
+        すべてのツール　→
+      </a>
+    </section>
+  </div>
+  <Ad />
+  <section class="wrap">
+    <small>最新の記事</small>
+    <h2>Blog</h2>
+    <Articles items={(await posts()).slice(0, 8)} />
+    <a class="more" href="/blog/">
+      記事一覧へ　→
+    </a>
+  </section>
+  <script>
+    import Swiper from "swiper";
+    import { EffectFade, Autoplay } from "swiper/modules";
+    const hero = document.querySelector<HTMLElement>(".hero")!;
+    const [prev, pause, next] = hero.querySelectorAll("button");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sw = new Swiper(".swiper", {
+      modules: [EffectFade, Autoplay],
+      loop: true,
+      effect: "fade",
+      fadeEffect: { crossFade: true },
+      speed: reduced ? 0 : 1200,
+      autoplay: { delay: 6000, disableOnInteraction: false },
+      on: {
+        realIndexChange(s) {
+          document.querySelector("#count")!.textContent =
+            "0" + (s.realIndex + 1) + "　/　03";
+        },
+      },
+    });
+    prev.onclick = () => sw.slidePrev();
+    next.onclick = () => sw.slideNext();
+    function toggle() {
+      if (sw.autoplay.running) sw.autoplay.stop();
+      else sw.autoplay.start();
+      pause.textContent = sw.autoplay.running ? "Ⅱ" : "▶";
+      pause.ariaLabel = sw.autoplay.running ? "停止" : "再生";
+    }
+    pause.onclick = toggle;
+    pause.ariaLabel = "停止";
+    if (reduced) toggle();
+    hero.onkeydown = (e) => {
+      if (e.key === "ArrowLeft") prev.click();
+      if (e.key === "ArrowRight") next.click();
+    };
+  </script>
+</Layout>

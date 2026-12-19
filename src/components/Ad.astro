@@ -1,0 +1,28 @@
+---
+import { ads } from "../config/site";
+const slot = Astro.props.article ? ads.article : ads.home;
+---
+
+{ads.enabled && import.meta.env.PROD && ads.client && slot && (
+  <aside class="wrap text-center min-h-64">
+    広告
+    <script
+      is:inline
+      async
+      crossorigin="anonymous"
+      src={
+        "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+        ads.client
+      }
+    ></script>
+    <ins
+      class="adsbygoogle block"
+      data-ad-client={ads.client}
+      data-ad-slot={slot}
+      data-ad-format="auto"
+    ></ins>
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+)}

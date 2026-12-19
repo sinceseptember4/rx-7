@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sinceseptember4.net/sitemap-index.xml

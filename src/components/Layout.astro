@@ -1,0 +1,106 @@
+---
+import "../style.css";
+import { name, sns, photos } from "../config/site";
+const {
+  title = "",
+  description = "開発のメモとブラウザで使える9つの便利ツール。",
+  home = false,
+  image = photos[0],
+  article = false,
+} = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const full = title ? title + " | " + name : name;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={full} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:url" content={url} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      href="/rss.xml"
+      title={name}
+    />
+    {(url.pathname.includes("/search/") ||
+      title === "404" ||
+      import.meta.env.DEV) && <meta name="robots" content="noindex" />}
+    <slot name="head" />
+  </head>
+  <body data-pagefind-ignore={!article ? "all" : undefined}>
+    <a class="sr-only focus:not-sr-only" href="#main">
+      本文へ
+    </a>
+    <header class:list={{ home }}>
+      <div class="wrap flex justify-between items-center">
+        <a href="/" aria-label={name}>
+          <img
+            width="195"
+            height="26"
+            src="/brand/logo-white.svg"
+            alt="sinceseptember4"
+          />
+        </a>
+        <button class="menu" aria-expanded="false">
+          MENU
+        </button>
+        <nav>
+          <a href="/">HOME</a>
+          <a href="/about/">ABOUT</a>
+          <a href="/tools/">TOOLS</a>
+          <a href="/blog/">BLOG</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class:list={{ inner: !home }}>
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <img width="178" src="/brand/logo-white.svg" alt="sinceseptember4" />
+        <div class="flex gap-5 flex-wrap my-8">
+          {[
+            ["about", "運営者"],
+            ["tools", "ツール"],
+            ["blog", "記事"],
+            ["categories", "カテゴリー"],
+            ["contact", "お問い合わせ"],
+            ["privacy", "プライバシー"],
+            ["disclaimer", "免責事項"],
+          ].map(([u, t]) => (
+            <a href={"/" + u + "/"}>{t}</a>
+          ))}
+          <a href={sns}>X ↗</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+        © 2026 sinceseptember4
+      </div>
+    </footer>
+    <script>
+      const h = document.querySelector("header")!,
+        b = h.querySelector("button")!;
+      function scrollHeader() {
+        h.classList.toggle("solid", scrollY > 30);
+      }
+      scrollHeader();
+      addEventListener("scroll", scrollHeader);
+      b.onclick = () =>
+        b.setAttribute("aria-expanded", String(h.classList.toggle("open")));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && h.classList.contains("open")) {
+          b.click();
+          b.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

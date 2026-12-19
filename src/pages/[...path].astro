@@ -1,0 +1,101 @@
+---
+import Layout from "../components/Layout.astro";
+import Articles from "../components/Articles.astro";
+import { posts, slug } from "../lib/posts";
+import { bio, sns } from "../config/site";
+export async function getStaticPaths() {
+  const all = await posts();
+  const pages = [
+    ["about", "運営者について", bio],
+    [
+      "contact",
+      "お問い合わせ",
+      "お問い合わせやご感想は、Xのプロフィールからお願いします。個人情報や機密情報は送らないでください。",
+    ],
+    [
+      "privacy",
+      "プライバシーポリシー",
+      "ツールの入力内容はブラウザ内で処理し、当サイトのサーバーには送信しません。配信事業者がアクセス情報を処理する場合があります。現在、広告とアクセス解析は無効です。外部サイトには各サービスの方針が適用されます。",
+    ],
+    [
+      "disclaimer",
+      "免責事項",
+      "記事やツールの情報は掲載時点のものです。重要な作業では原本を保管し、出力内容をご確認ください。外部サイトの情報はリンク先でご確認ください。",
+    ],
+    ["categories", "カテゴリー", ""],
+  ];
+  const cats = [...new Set(all.map((p) => p.data.category))];
+  const tags = [...new Set(all.flatMap((p) => p.data.tags))];
+  return [
+    ...pages.map(([path, title, body]) => ({
+      params: { path },
+      props: { title, body, cats },
+    })),
+    ...cats.map((title) => ({
+      params: { path: "categories/" + decodeURIComponent(slug(title)) },
+      props: { title, items: all.filter((p) => p.data.category === title) },
+    })),
+    ...tags.map((title) => ({
+      params: { path: "tags/" + title },
+      props: { title, items: all.filter((p) => p.data.tags.includes(title)) },
+    })),
+    ...Array.from(
+      { length: Math.max(1, Math.ceil(all.length / 12)) },
+      (_, i) => ({
+        params: { path: i ? "blog/page/" + (i + 1) : "blog" },
+        props: {
+          title: "ブログ",
+          items: all.slice(i * 12, i * 12 + 12),
+          page: i + 1,
+          total: all.length,
+        },
+      }),
+    ),
+  ];
+}
+const { title, body, cats, items, page, total } = Astro.props as {
+  title: string;
+  body?: string;
+  cats?: string[];
+  items?: Awaited<ReturnType<typeof posts>>;
+  page?: number;
+  total?: number;
+};
+---
+
+<Layout title={title} description={body || title}>
+  <small>
+    <a href="/">HOME</a>　/　{title}
+  </small>
+  <h1>{title}</h1>
+  {body && (
+    <div class="prose">
+      <p>{body}</p>
+      <a href={sns}>X　@sinceseptember4 ↗</a>
+    </div>
+  )}
+  {Astro.params.path === "categories" && (
+    <div>
+      {cats?.length
+        ? cats.map((c) => (
+            <a class="tile block" href={"/categories/" + slug(c) + "/"}>
+              {c}
+            </a>
+          ))
+        : "記事はただいま準備中です。"}
+    </div>
+  )}
+  {items && <Articles items={items} />}
+  {page && (
+    <div class="flex gap-6 mt-6">
+      {page > 1 && (
+        <a href={page === 2 ? "/blog/" : "/blog/page/" + (page - 1) + "/"}>
+          ← 前へ
+        </a>
+      )}
+      {total! > page * 12 && (
+        <a href={"/blog/page/" + (page + 1) + "/"}>次へ →</a>
+      )}
+    </div>
+  )}
+</Layout>

@@ -1,0 +1,41 @@
+---
+import { tools } from "../config/site";
+import {
+  Braces,
+  Database,
+  Columns2,
+  FileSpreadsheet,
+  Binary,
+  Fingerprint,
+  Network,
+  Clock,
+  Link,
+} from "lucide-react";
+const icons = [
+  Braces,
+  Database,
+  Columns2,
+  FileSpreadsheet,
+  Binary,
+  Fingerprint,
+  Network,
+  Clock,
+  Link,
+];
+---
+
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  {tools.map(([id, title, desc], i) => {
+    const Icon = icons[i];
+    return (
+      <a class="tile flex items-center gap-5" href={"/tools/" + id + "/"}>
+        <Icon />
+        <div>
+          <strong>{title}</strong>
+          <small>{desc}</small>
+        </div>
+        <span class="ml-auto">↗</span>
+      </a>
+    );
+  })}
+</div>

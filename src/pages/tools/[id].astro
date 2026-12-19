@@ -1,0 +1,32 @@
+---
+import { tools } from "../../config/site";
+import Tool from "../../components/Tool";
+import Layout from "../../components/Layout.astro";
+export function getStaticPaths() {
+  return tools.map(([id, title, desc]) => ({
+    params: { id },
+    props: { title, desc },
+  }));
+}
+const { title, desc } = Astro.props;
+---
+
+<Layout title={title} description={desc}>
+  <div class="prose">
+    <small>
+      <a href="/tools/">TOOLS</a>　/　{title}
+    </small>
+    <h1>{title}</h1>
+    <p>{desc}。入力はブラウザ内だけで処理します。</p>
+  </div>
+  <Tool id={Astro.params.id} client:load />
+  <div class="prose">
+    <h2>使い方</h2>
+    サンプルまたはご自身のデータを入力し、「実行」を押します。結果はコピーできます。入力は合計1
+    MiBまでです。
+    {Astro.params.id === "unix-time" && "日時は YYYY-MM-DD HH:mm:ss 形式です。"}
+    <p>
+      <a href="/tools/">他のツールを見る →</a>
+    </p>
+  </div>
+</Layout>
