@@ -1,5 +1,6 @@
 ---
 import "../style.css";
+import Analytics from "./Analytics.astro";
 import { name, sns, photos } from "../config/site";
 const {
   title = "",
@@ -82,6 +83,9 @@ const full = title ? title + " | " + name : name;
           <a href={sns}>X ↗</a>
           <a href="/rss.xml">RSS</a>
         </div>
+        {import.meta.env.PROD && process.env.LOCAL_DRAFTS !== "1" &&
+          title !== "404" && !/^\/(tools|blog\/search)(\/|$)/.test(url.pathname) &&
+          <Analytics />}
         © 2026 sinceseptember4
       </div>
     </footer>

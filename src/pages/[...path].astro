@@ -15,7 +15,7 @@ export async function getStaticPaths() {
     [
       "privacy",
       "プライバシーポリシー",
-      "ツールの入力内容はブラウザ内で処理し、当サイトのサーバーには送信しません。配信事業者がアクセス情報を処理する場合があります。現在、広告とアクセス解析は無効です。外部サイトには各サービスの方針が適用されます。",
+      "ツールの入力内容はブラウザ内で処理し、当サイトのサーバーには送信しません。配信事業者がアクセス情報を処理する場合があります。現在、広告は無効です。外部サイトには各サービスの方針が適用されます。",
     ],
     [
       "disclaimer",
@@ -71,6 +71,12 @@ const { title, body, cats, items, page, total } = Astro.props as {
   {body && (
     <div class="prose">
       <p>{body}</p>
+      {Astro.params.path === "privacy" && <>
+        <h2>アクセス解析</h2>
+        <p>サイト改善のため、許可した場合のみ Google Analytics 4 を使用します。Google が Cookie を使って閲覧ページ、利用端末、訪問時刻などの情報を収集します。ツール一覧・各ツール・記事検索ページでは解析タグを読み込みません。</p>
+        <p>選択はブラウザのローカルストレージに保存します。このページ下部の「アクセス解析の設定」からいつでも変更できます。拒否してもサイトを利用できます。</p>
+        <p><a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google による情報の取り扱い</a></p>
+      </>}
       <a href={sns}>X　@sinceseptember4 ↗</a>
     </div>
   )}
