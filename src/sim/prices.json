@@ -1,0 +1,26 @@
+[
+  {
+    "name": "GPT-6 Luna",
+    "url": "https://developers.openai.com/api/docs/pricing",
+    "input": 0.1,
+    "output": 0.5
+  },
+  {
+    "name": "Claude Haiku 4.5",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "input": 1,
+    "output": 5
+  },
+  {
+    "name": "Gemini Carbon",
+    "url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "input": 4,
+    "output": 20
+  },
+  {
+    "name": "DeepSeek Flash",
+    "url": "https://api-docs.deepseek.com/quick_start/pricing",
+    "input": 0.3,
+    "output": 1.2
+  }
+]

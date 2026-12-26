@@ -1,0 +1,21 @@
+---
+import { plans } from "../sim/catalog";
+---
+
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  {Object.entries(plans).map(([id, p], i) => (
+    <a
+      href={"/tools/simulators/" + id + "/"}
+      class:list={[
+        "tile",
+        !i && "md:col-span-2 lg:col-span-3 !bg-[#123342] !text-white",
+      ]}
+    >
+      <small class:list={[!i && "!text-teal-200"]}>
+        {i ? String(i).padStart(2, "0") : "総合見積もり"}　↗
+      </small>
+      <strong class="block text-xl my-2">{p.title}</strong>
+      {p.desc}
+    </a>
+  ))}
+</div>

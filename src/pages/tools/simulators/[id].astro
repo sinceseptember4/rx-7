@@ -1,0 +1,29 @@
+---
+import Layout from "../../../components/Layout.astro";
+import { plans } from "../../../sim/catalog";
+import Simulator from "../../../sim/Simulator";
+export function getStaticPaths() {
+  return Object.keys(plans).map((id) => ({ params: { id } }));
+}
+const id = Astro.params.id!;
+const plan = plans[id];
+---
+
+<Layout title={plan.title} description={plan.desc}>
+  <small>
+    <a href="/tools/">TOOLS</a>　/　<a href="/tools/simulators/">SIMULATORS</a>
+  </small>
+  <h1>{plan.title}</h1>
+  <p>
+    {plan.desc}。{plan.note}
+  </p>
+  <Simulator client:load id={id} />
+  <div class="simnav">
+    <a href="/tools/simulators/">← 試算ツール一覧</a>
+    {id !== "infrastructure" && (
+      <a class="block more" href="/tools/simulators/infrastructure/">
+        自宅インフラをまとめて試算 →
+      </a>
+    )}
+  </div>
+</Layout>

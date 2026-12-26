@@ -1,0 +1,18 @@
+---
+import Layout from "../../../components/Layout.astro";
+import SimList from "../../../components/SimList.astro";
+---
+
+<Layout
+  title="試算ツール一覧"
+  description="自宅サーバー、NAS、AI料金などの費用や容量を無料でシミュレーション。"
+>
+  <small>
+    <a href="/tools/">TOOLS</a>　/　SIMULATORS
+  </small>
+  <h1>試算ツール</h1>
+  <p class="mb-8">
+    数値を変えると、その場で見積もりが更新されます。計算はブラウザ内で完結します。
+  </p>
+  <SimList />
+</Layout>

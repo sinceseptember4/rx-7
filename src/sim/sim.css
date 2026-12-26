@@ -1,0 +1,208 @@
+.sim {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin: 28px 0;
+}
+.simgrid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.simgrid > * {
+  min-width: 0;
+}
+.sim section,
+.estimate,
+.quick {
+  padding: clamp(15px, 2vw, 28px);
+  border-radius: 15px;
+  margin: 0 0 20px;
+  border: 1px solid var(--line);
+}
+.sim h2 {
+  font-size: 21px;
+  margin: 0 0 10px;
+}
+.sim small {
+  display: inline;
+  font-weight: 400;
+}
+.sim p {
+  margin-bottom: 12px;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+  gap: 14px;
+}
+.inputs label {
+  min-width: 0;
+  font-weight: 600;
+}
+.inputs input,
+.inputs select {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  padding: 7px 10px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.inputs input:invalid {
+  border-color: #e45757;
+}
+.item {
+  background: var(--pale);
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+.item .between {
+  margin-bottom: 10px;
+}
+.sim button {
+  padding: 7px 13px;
+  font-size: 13px;
+}
+.item button {
+  color: var(--muted);
+  background: transparent;
+}
+.estimate,
+.quick {
+  background: #101e2b;
+  color: white;
+  border: none;
+  scroll-margin-top: 100px;
+}
+.estimate small {
+  color: #c9d4de;
+}
+.estimate h3 {
+  margin: 20px 0 10px;
+  font-size: 16px;
+  font-weight: bold;
+}
+.estimate svg {
+  width: 100%;
+}
+.figure {
+  font-size: clamp(26px, 3.2vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #74ebd8;
+}
+.figure span {
+  font-size: 16px;
+}
+.between,
+.quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.estimate .between {
+  border-bottom: 1px solid #ffffff24;
+  padding: 5px 0;
+  flex-wrap: wrap;
+}
+.bar > div:last-child {
+  background: #304555;
+  border-radius: 5px;
+}
+.bar b {
+  display: block;
+  height: 6px;
+  background: #74ebd8;
+  border-radius: 5px;
+}
+.bar {
+  margin: 16px 0;
+}
+.quick {
+  position: sticky;
+  top: 82px;
+  z-index: 4;
+  padding: 10px 20px;
+  background: #163547;
+  box-shadow: 0 5px 20px #071e3226;
+}
+.quick strong {
+  color: #74ebd8;
+  font-size: 19px;
+}
+.quick a {
+  white-space: nowrap;
+}
+.drives {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.drives button {
+  background: #185d60;
+  color: white;
+}
+.sim summary {
+  cursor: pointer;
+}
+@media (max-width: 850px) {
+  .simgrid {
+    display: block;
+  }
+  .quick {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .quick strong {
+    font-size: 15px;
+  }
+  .inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .quick {
+    top: 68px;
+  }
+}
+@media print {
+  header,
+  footer,
+  .actions,
+  .quick,
+  .sim button,
+  .simnav {
+    display: none !important;
+  }
+  .simgrid {
+    display: block;
+  }
+  .sim section {
+    padding: 6px;
+  }
+  .inner {
+    padding: 0;
+    width: 100%;
+  }
+  .estimate {
+    break-before: page;
+    print-color-adjust: exact;
+  }
+  .inputs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .inputs input,
+  .inputs select {
+    color: black;
+    background: white;
+  }
+  .sim,
+  .estimate {
+    font-size: 12px;
+  }
+}
