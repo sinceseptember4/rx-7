@@ -1,0 +1,25 @@
+---
+import guides from '../config/guides.json'
+import {plans} from '../sim/catalog'
+import {tools} from '../config/site'
+const id=Astro.props.id as keyof typeof guides
+const [heading,how,example,question,answer,related]=guides[id]
+const links=related.split(' ').map(k=>{
+ const sim=plans[k]
+ const name=sim?.title??tools.find(t=>t[0]===k)?.[1]
+ if(!name)throw Error(k)
+ return {name,url:'/tools/'+(sim?'simulators/':'')+k+'/'}
+})
+---
+<section class="prose guide">
+<h2>{heading}</h2><p>{how}</p>
+<h3>{plans[id]?'計算例':'使用例'}</h3><p class="sample">{example}</p>
+<h3>よくある質問</h3><strong>{question}</strong><p>{answer}</p>
+<h3>関連ツール</h3>
+<div class="flex gap-5 flex-wrap">{links.map(l=><a href={l.url}>{l.name} →</a>)}</div>
+</section>
+<style>
+.guide{padding:36px 0;line-height:2}
+.guide h3{margin:30px 0 10px}
+.sample{background:var(--pale);padding:18px;border-left:3px solid #39988c}
+</style>

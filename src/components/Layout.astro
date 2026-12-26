@@ -17,6 +17,8 @@ const full = title ? title + " | " + name : name;
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
+    {import.meta.env.PROD && process.env.LOCAL_DRAFTS !== "1" && title !== "404" &&
+    <meta name="google-adsense-account" content="ca-pub-8552483861641824" />}
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
@@ -35,7 +37,17 @@ const full = title ? title + " | " + name : name;
     {(url.pathname.includes("/search/") ||
       title === "404" ||
       import.meta.env.DEV) && <meta name="robots" content="noindex" />}
-    <slot name="head" />
+    {!home && title && title!=="404" && !url.pathname.includes("/search/") &&
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
+["ホーム", "/"],
+...(url.pathname.startsWith("/tools/")&&url.pathname!=="/tools/"?[["便利ツール","/tools/"]]:[]),
+...(url.pathname.startsWith("/tools/simulators/")&&url.pathname!=="/tools/simulators/"?[["試算ツール","/tools/simulators/"]]:[]),
+...(article?[["ブログ","/blog/"]]:[]),
+[title,url.pathname]
+].map(([name,path],i)=>({"@type":"ListItem",position:i+1,name,item:new URL(path,Astro.site).href}))
+}).replaceAll("<","\\u003c")}/>}
+<slot name="head" />
   </head>
   <body data-pagefind-ignore={!article ? "all" : undefined}>
     <a class="sr-only focus:not-sr-only" href="#main">
